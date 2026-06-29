@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Expense Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:450px;
+    background:#fff;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.balance-box{
+    background:#007bff;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.balance-box h2{
+    margin-bottom:10px;
+}
+
+.summary{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.income,
+.expense{
+    width:48%;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.income{
+    background:#d4edda;
+}
+
+.expense{
+    background:#f8d7da;
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+input,
+select,
+button{
+    padding:12px;
+    font-size:16px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+h2{
+    margin:20px 0 10px;
+}
+
+ul{
+    list-style:none;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px;
+    margin-bottom:10px;
+    background:#fafafa;
+    border-left:6px solid;
+    border-radius:5px;
+}
+
+.income-item{
+    border-color:green;
+}
+
+.expense-item{
+    border-color:red;
+}
+
+.delete-btn{
+    background:red;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    background:darkred;
+}
+
+@media(max-width:500px){
+.container{
+    width:100%;
+}
+.summary{
+    flex-direction:column;
+    gap:10px;
+}
+.income,
+.expense{
+    width:100%;
+}
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>💰 Personal Expense Tracker</h1>
+
+<div class="balance-box">
+    <h2>Total Balance</h2>
+    <h1 id="balance">₹0</h1>
+</div>
+
+<div class="summary">
+
+<div class="income">
+<h3>Total Income</h3>
+<h2 id="income">₹0</h2>
+</div>
+
+<div class="expense">
+<h3>Total Expense</h3>
+<h2 id="expense">₹0</h2>
+</div>
+
+</div>
+
+<h2>Add Transaction</h2>
+
+<form id="transaction-form">
+
+<input
+type="text"
+id="description"
+placeholder="Enter Description"
+required>
+
+<input
+type="number"
+id="amount"
+placeholder="Enter Amount"
+required>
+
+<select id="type">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+</select>
+
+<button type="submit">
+Add Transaction
+</button>
+
+</form>
+
+<h2>Transaction History</h2>
+
+<ul id="transaction-list"></ul>
+
+</div>
+
+<script>
+
+const form=document.getElementById("transaction-form");
+const description=document.getElementById("description");
+const amount=document.getElementById("amount");
+const type=document.getElementById("type");
+
+const list=document.getElementById("transaction-list");
+
+const balance=document.getElementById("balance");
+const income=document.getElementById("income");
+const expense=document.getElementById("expense");
+
+let transactions=JSON.parse(localStorage.getItem("transactions")) || [];
+
+function saveData(){
+    localStorage.setItem("transactions",JSON.stringify(transactions));
+}
+
+function updateUI(){
+
+    list.innerHTML="";
+
+    let totalIncome=0;
+    let totalExpense=0;
+
+    transactions.forEach((transaction,index)=>{
+
+        const li=document.createElement("li");
+
+        li.classList.add(
+            transaction.type==="income"
+            ?
+            "income-item"
+            :
+            "expense-item"
+        );
+
+        li.innerHTML=`
+        <span>
+        <strong>${transaction.description}</strong><br>
+        ₹${transaction.amount}
+        </span>
+
+        <button
+        class="delete-btn"
+        onclick="deleteTransaction(${index})">
+        Delete
+        </button>
+        `;
+
+        list.appendChild(li);
+
+        if(transaction.type==="income"){
+            totalIncome+=transaction.amount;
+        }
+        else{
+            totalExpense+=transaction.amount;
+        }
+
+    });
+
+    income.innerHTML="₹"+totalIncome;
+    expense.innerHTML="₹"+totalExpense;
+    balance.innerHTML="₹"+(totalIncome-totalExpense);
+
+    saveData();
+
+}
+
+form.addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    const transaction={
+
+        description:description.value,
+
+        amount:Number(amount.value),
+
+        type:type.value
+
+    };
+
+    transactions.push(transaction);
+
+    description.value="";
+    amount.value="";
+
+    updateUI();
+
+});
+
+function deleteTransaction(index){
+
+    transactions.splice(index,1);
+
+    updateUI();
+
+}
+
+updateUI();
+
+</script>
+
+</body>
+</html>
